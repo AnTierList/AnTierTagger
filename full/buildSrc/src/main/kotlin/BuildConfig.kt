@@ -1,0 +1,13 @@
+object BuildConfig {
+    const val MINECRAFT_VERSION: String = "26.4"
+    const val FABRIC_LOADER_VERSION: String = "0.20.1"
+    const val NEOFORGE_VERSION: String = "26.4.0.34-beta"
+
+    const val MOD_VERSION: String = "2.8.0"
+
+    const val MODRINTH_PROJECT_ID: String = "antiers"
+
+    fun createVersionString(): String {
+        return "$MOD_VERSION+mc$MINECRAFT_VERSION"
+    }
+}

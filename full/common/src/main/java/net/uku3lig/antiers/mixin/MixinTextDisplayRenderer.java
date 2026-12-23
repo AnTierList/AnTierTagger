@@ -1,0 +1,57 @@
+package net.uku3lig.antiers.mixin;
+
+import net.uku3lig.antiers.Antiers;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.DisplayRenderer;
+import net.minecraft.client.renderer.entity.state.TextDisplayEntityRenderState;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.chat.MutableComponent;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Mixin(value = DisplayRenderer.TextDisplayRenderer.class, priority = 900)
+public class MixinTextDisplayRenderer {
+    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Display$TextDisplay;Lnet/minecraft/client/renderer/entity/state/TextDisplayEntityRenderState;F)V",
+            at = @At("RETURN"))
+    private void antiers$addTier(Display.TextDisplay entity, TextDisplayEntityRenderState renderState, float partialTick, CallbackInfo ci) {
+        if (!Antiers.getManager().getConfig().isEnabled()) return;
+        if (renderState.cachedInfo == null) return;
+        if (!(entity.getVehicle() instanceof Player player)) return;
+
+        List<Display.TextDisplay.CachedLine> lines = renderState.cachedInfo.lines();
+        for (int i = 0; i < lines.size(); i++) {
+            final Display.TextDisplay.CachedLine line = lines.get(i);
+            MutableComponent lineText = Component.empty();
+            line.contents().accept((index, style, codePoint) -> {
+                lineText.append(Component.literal(Character.toString(codePoint)).setStyle(style));
+                return true;
+            });
+            final String lineString = lineText.getString();
+            if (lineString.isBlank() || !lineString.contains(player.getScoreboardName())) continue;
+
+            final Component modified = Antiers.appendTier(player.getUUID(), player.getScoreboardName(), lineText);
+            if (modified == lineText) return;
+
+            final FormattedCharSequence modifiedSeq = modified.getVisualOrderText();
+            final int newLineWidth = Minecraft.getInstance().font.width(modified);
+
+            final List<Display.TextDisplay.CachedLine> newLines = new ArrayList<>(lines);
+            newLines.set(i, new Display.TextDisplay.CachedLine(modifiedSeq, newLineWidth));
+
+            final int newMaxWidth = newLines.stream()
+                    .mapToInt(Display.TextDisplay.CachedLine::width)
+                    .max().orElse(renderState.cachedInfo.width());
+
+            renderState.cachedInfo = new Display.TextDisplay.CachedInfo(newLines, newMaxWidth);
+            return;
+        }
+    }
+}

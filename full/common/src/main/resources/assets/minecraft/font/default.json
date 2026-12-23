@@ -1,0 +1,144 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "antiers:mctiers/axe.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEB01"]
+    },
+    {
+      "type": "bitmap",
+      "file": "antiers:mctiers/mace.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEB02"]
+    },
+    {
+      "type": "bitmap",
+      "file": "antiers:mctiers/nethop.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEB03"]
+    },
+    {
+      "type": "bitmap",
+      "file": "antiers:mctiers/pot.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEB04"]
+    },
+    {
+      "type": "bitmap",
+      "file": "antiers:mctiers/smp.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEB05"]
+    },
+    {
+      "type": "bitmap",
+      "file": "antiers:mctiers/sword.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEB06"]
+    },
+    {
+      "type": "bitmap",
+      "file": "antiers:mctiers/uhc.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEB07"]
+    },
+    {
+      "type": "bitmap",
+      "file": "antiers:mctiers/vanilla.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEB08"]
+    },
+    {
+      "type": "bitmap",
+      "file": "antiers:subtiers/bed.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEC01"]
+    },
+    {
+      "type": "bitmap",
+      "file": "antiers:subtiers/bow.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEC02"]
+    },
+    {
+      "type": "bitmap",
+      "file": "antiers:subtiers/creeper.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEC03"]
+    },
+    {
+      "type": "bitmap",
+      "file": "antiers:subtiers/debuff.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEC04"]
+    },
+    {
+      "type": "bitmap",
+      "file": "antiers:subtiers/dia_crystal.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEC05"]
+    },
+    {
+      "type": "bitmap",
+      "file": "antiers:subtiers/dia_smp.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEC06"]
+    },
+    {
+      "type": "bitmap",
+      "file": "antiers:subtiers/elytra.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEC07"]
+    },
+    {
+      "type": "bitmap",
+      "file": "antiers:subtiers/manhunt.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEC08"]
+    },
+    {
+      "type": "bitmap",
+      "file": "antiers:subtiers/minecart.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEC09"]
+    },
+    {
+      "type": "bitmap",
+      "file": "antiers:subtiers/og_vanilla.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEC10"]
+    },
+    {
+      "type": "bitmap",
+      "file": "antiers:subtiers/speed.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEC11"]
+    },
+    {
+      "type": "bitmap",
+      "file": "antiers:subtiers/trident.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": ["\uEC12"]
+    }
+  ]
+}
