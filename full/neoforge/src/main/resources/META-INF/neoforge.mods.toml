@@ -1,0 +1,30 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MPL-2.0"
+
+[[mods]]
+modId = "antiers"
+displayName = "Antiers"
+version = "${version}"
+
+iconFile = "assets/antiers/icon.png"
+authors = "uku, netiyiy (original creator)"
+description = "Display player's PvP Tiers in their nametag!"
+displayURL = "https://github.com/AnTierList/AnTierTagger"
+
+[[dependencies.antiers]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.4,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.antiers]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.4.0.0-beta,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[mixins]]
+config = "Antiers.mixins.json"

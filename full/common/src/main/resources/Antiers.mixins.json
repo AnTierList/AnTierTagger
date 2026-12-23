@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.uku3lig.antiers.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "MixinChatScreen",
+    "MixinOptions",
+    "MixinMinecraft",
+    "MixinPlayer",
+    "MixinPlayerTabOverlay",
+    "MixinTextDisplayRenderer",
+    "MixinTitleScreen"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
