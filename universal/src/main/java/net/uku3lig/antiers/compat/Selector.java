@@ -41,7 +41,16 @@ public final class Selector implements IMixinConfigPlugin {
                         default -> "getDisplayName";
                     };
                     if (player != null && player.methods.stream().anyMatch(m -> m.name.equals(display) && m.desc.equals("()" + component))) {
-                        return List.of(variant + ".Names", variant + ".Tab");
+                        var chat = classes.read(intermediary ? "net.minecraft.class_408" : "net.minecraft.client.gui.screens.ChatScreen");
+                        String handler = switch (variant) {
+                            case "intermediary" -> "method_44056";
+                            case "srg" -> "m_241797_";
+                            default -> "handleChatInput";
+                        };
+                        var result = List.of(variant + ".Names", variant + ".Tab");
+                        if (chat == null || chat.methods.stream().noneMatch(m -> m.name.equals(handler) &&
+                                (m.desc.equals("(Ljava/lang/String;Z)V") || m.desc.equals("(Ljava/lang/String;Z)Z")))) return result;
+                        return List.of(variant + ".Names", variant + ".Tab", variant + ".Chat");
                     }
                 }
             } catch (ClassNotFoundException | IOException ignored) {

@@ -22,3 +22,6 @@ dependencies {
 modrinth {
     loaders.add("quilt")
 }
+dependencies {
+    implementation("net.uku3lig:ukulib-fabric:${BuildConfig.UKULIB_VERSION}")
+}

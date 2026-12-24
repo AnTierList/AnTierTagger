@@ -21,6 +21,7 @@ public class AntiersConfig implements Serializable {
     private boolean showRetired = true;
     private HighestMode highestMode = HighestMode.NOT_FOUND;
     private boolean showIcons = true;
+    private boolean showNames = true;
     private boolean playerList = true;
     private int retiredColor = 0xa2d6ff;
     private LinkedHashMap<String, Integer> tierColors = defaultColors();

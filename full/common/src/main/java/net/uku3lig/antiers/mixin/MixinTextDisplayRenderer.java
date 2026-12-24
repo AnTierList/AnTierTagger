@@ -22,7 +22,7 @@ public class MixinTextDisplayRenderer {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Display$TextDisplay;Lnet/minecraft/client/renderer/entity/state/TextDisplayEntityRenderState;F)V",
             at = @At("RETURN"))
     private void antiers$addTier(Display.TextDisplay entity, TextDisplayEntityRenderState renderState, float partialTick, CallbackInfo ci) {
-        if (!Antiers.getManager().getConfig().isEnabled()) return;
+        if (!Antiers.getManager().getConfig().isEnabled() || !Antiers.getManager().getConfig().isShowNames()) return;
         if (renderState.cachedInfo == null) return;
         if (!(entity.getVehicle() instanceof Player player)) return;
 

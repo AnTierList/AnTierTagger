@@ -24,3 +24,5 @@ tasks.withType<GenerateModuleMetadata>().configureEach {
 tasks.jar {
     destinationDirectory.set(file(rootProject.layout.buildDirectory).resolve("libs"))
 }
+
+repositories { maven("https://maven.uku3lig.net/releases") }

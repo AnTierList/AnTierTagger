@@ -55,6 +55,7 @@ public final class AntiersConfigScreen extends ParentScreen {
             option(5, "config.playerList", config.isPlayerList(), () -> config.setPlayerList(!config.isPlayerList()));
             option(6, "clear", null, TierCache::refresh);
             option(7, "config.search", null, () -> Minecraft.getInstance().gui.setScreen(new PlayerSearchScreen(this)));
+            option(9, "config.names", config.isShowNames(), () -> config.setShowNames(!config.isShowNames()));
             option(8, "colors", null, () -> colors = true);
         }
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())

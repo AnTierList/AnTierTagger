@@ -16,6 +16,7 @@ public record GameMode(String id, String title) {
 
     private Pair<Character, TextColor> iconAndColor() {
         return switch (this.id) {
+            case "spear" -> Pair.of('\uEB09', TextColor.fromRgb(0x68d7d2));
             case "axe" -> Pair.of('\uEB01', TextColor.fromLegacyFormat(ChatFormatting.GREEN));
             case "mace" -> Pair.of('\uEB02', TextColor.fromLegacyFormat(ChatFormatting.GRAY));
             case "nethpot", "nethop", "neth_pot" -> Pair.of('\uEB03', TextColor.fromRgb(0x7d4a40));

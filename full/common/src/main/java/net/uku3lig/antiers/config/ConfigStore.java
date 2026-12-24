@@ -9,18 +9,23 @@ public final class ConfigStore {
     private static final Gson JSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = Path.of("config", "antiers.json");
     private static final System.Logger LOG = System.getLogger("Antiers");
-    private final AntiersConfig config = load();
+    private AntiersConfig config = new AntiersConfig();
 
-    private AntiersConfig load() {
+    public ConfigStore() { reload(); }
+
+    public boolean reload() {
         if (Files.isRegularFile(FILE)) {
             try {
                 AntiersConfig saved = JSON.fromJson(Files.readString(FILE), AntiersConfig.class);
-                if (saved != null && saved.getHighestMode() != null && saved.getTierColors() != null) return saved;
+                if (saved != null && saved.getHighestMode() != null && saved.getTierColors() != null) {
+                    config = saved;
+                    return true;
+                }
             } catch (IOException | RuntimeException error) {
                 LOG.log(System.Logger.Level.WARNING, "Could not read Antiers settings", error);
             }
         }
-        return new AntiersConfig();
+        return false;
     }
 
     public AntiersConfig getConfig() {

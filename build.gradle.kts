@@ -56,5 +56,5 @@ val checkUniversal = tasks.register<JavaExec>("checkUniversal") {
 }
 tasks.test {
     dependsOn(checkUniversal)
-    exclude("**/CheckSelector.class")
+    exclude("**/CheckSelector.class", "**/CheckFeatures.class")
 }

@@ -1,36 +1,21 @@
 package net.uku3lig.antiers;
 
 import com.mojang.authlib.GameProfile;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import java.io.IOException;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import java.lang.reflect.Method;
-import java.nio.file.*;
+import java.nio.file.Path;
 import java.util.*;
-import java.util.concurrent.*;
-import java.util.regex.Pattern;
+import java.util.concurrent.CompletableFuture;
 
 public final class CompatTiers {
-    private static final Pattern PREFIX = Pattern.compile("^[\uE700-\uE8FF\uEB00-\uECFF]?R?[HL]T[1-5] \\| ");
-    private static final Pattern CODE = Pattern.compile("[HL]T[1-5]");
-    private static final Properties OPTIONS = new Properties();
-    private static volatile Map<String, String> cache = Map.of();
-    private static final System.Logger LOG = System.getLogger("Antiers");
+    static final TierState STATE = new TierState(Path.of("config", "antiers-compat.properties"));
     private static final Method NAME = accessor("name", "getName");
     private static final Method ID = accessor("id", "getId");
 
-    static {
-        Path file = Path.of("config", "antiers-compat.properties");
-        try {
-            if (!Files.exists(file)) {
-                Files.createDirectories(file.getParent());
-                Files.writeString(file, "mode=Vanilla\nshowRetired=true\nshowTab=true\nshowNames=true\n", StandardOpenOption.CREATE_NEW);
-            }
-            try (var reader = Files.newBufferedReader(file)) { OPTIONS.load(reader); }
-        } catch (IOException | IllegalArgumentException e) {
-            LOG.log(System.Logger.Level.WARNING, "Cannot load Antiers settings", e);
-        }
-        CompletableFuture.runAsync(CompatTiers::refresh);
-    }
+    static { STATE.start(); }
 
     private static Method accessor(String modern, String legacy) {
         for (String name : List.of(modern, legacy)) {
@@ -40,56 +25,83 @@ public final class CompatTiers {
         return null;
     }
 
-    private static void refresh() {
-        RankingFeed.players().thenAccept(players -> {
-            Map<String, String> next = new HashMap<>();
-            for (var player : players) {
-                String tier = select(player);
-                if (tier == null) continue;
-                next.put(player.name().toLowerCase(Locale.ROOT), tier);
-                if (player.uuid() != null) next.put(player.uuid().replace("-", "").toLowerCase(Locale.ROOT), tier);
-            }
-            cache = Map.copyOf(next);
-        }).whenComplete((ignored, failure) -> {
-            if (failure != null) LOG.log(System.Logger.Level.WARNING, "Antiers sync failed", failure);
-            CompletableFuture.delayedExecutor(5, TimeUnit.MINUTES).execute(CompatTiers::refresh);
-        });
+    static MutableComponent colored(String text, int color) {
+        return Component.literal(text).setStyle(Style.EMPTY.withColor(color));
     }
 
-    static String select(RankingFeed.Entry player) {
-        String best = null;
-        int score = Integer.MAX_VALUE;
-        for (var entry : player.tiers().entrySet()) {
-            String mode = entry.getKey();
-            String code = entry.getValue();
-            boolean retired = player.retired() != null && player.retired().contains(mode);
-            if (retired && !enabled("showRetired")) continue;
-            if (retired && player.peaks() != null) code = player.peaks().getOrDefault(mode, code);
-            if (code == null || !CODE.matcher(code).matches()) continue;
-            int rank = code.charAt(2) * 2 + (code.startsWith("H") ? 0 : 1);
-            String label = retired ? "R" + code : code;
-            if (mode.equalsIgnoreCase(OPTIONS.getProperty("mode", "Vanilla"))) return label;
-            if (rank < score) { best = label; score = rank; }
-        }
-        return best;
-    }
-
-    private static boolean enabled(String key) {
-        return Boolean.parseBoolean(OPTIONS.getProperty(key, "true"));
+    static MutableComponent badge(TierState.Label tier) {
+        MutableComponent root = Component.literal("");
+        String icon = TierState.ICONS.get(tier.mode().toLowerCase(Locale.ROOT));
+        if (STATE.enabled("icons") && icon != null) root.append(Component.literal(icon + " "));
+        return root.append(colored(tier.text(), STATE.color(tier.retired() ? "retired" : tier.code())));
     }
 
     public static Component tab(Component original, GameProfile profile) {
-        if (NAME == null || ID == null || !enabled("showTab")) return original;
+        if (NAME == null || ID == null || !STATE.enabled("tab")) return original;
         try { return decorate(original, (UUID) ID.invoke(profile), (String) NAME.invoke(profile), true); }
         catch (ReflectiveOperationException ignored) { return original; }
     }
 
     public static Component decorate(Component original, UUID id, String name, boolean tab) {
-        if (original == null || name == null || (!tab && !enabled("showNames"))) return original;
-        var snapshot = cache;
-        String tier = id == null ? null : snapshot.get(id.toString().replace("-", ""));
-        if (tier == null) tier = snapshot.get(name.toLowerCase(Locale.ROOT));
-        if (tier == null || PREFIX.matcher(original.getString()).lookingAt()) return original;
-        return Component.literal(tier + " | ").append(original);
+        if (original == null || name == null || !STATE.enabled("toggle") || (!tab && !STATE.enabled("name"))) return original;
+        var tier = STATE.get(id, name);
+        if (tier == null || TierState.PREFIX.matcher(original.getString()).lookingAt()) return original;
+        return badge(tier).append(colored(" | ", 0xaaaaaa)).append(original);
+    }
+
+    private static Component profile(RankingFeed.Entry player) {
+        var text = colored(player.name(), 0x74e0db)
+                .append(colored("  积分 " + player.points() + "  总排名 " + player.rank() + "  地区 " + player.region(), 0xf1d592));
+        for (String mode : player.tiers().keySet()) {
+            var label = TierState.label(player, mode);
+            if (label == null) continue;
+            text.append(colored("\n" + mode + "  ", 0xffffff)).append(badge(label));
+            String peak = player.peaks() == null ? null : player.peaks().get(mode);
+            if (peak != null && !peak.equals(label.code()) && TierState.COLORS.containsKey(peak)) {
+                text.append(colored("  历史最高 " + peak, STATE.color(peak)));
+            }
+        }
+        return text;
+    }
+
+    private static void message(Component text) {
+        var player = Minecraft.getInstance().player;
+        if (player == null) return;
+        for (String name : List.of("displayClientMessage", "method_7353", "m_5661_")) {
+            try {
+                player.getClass().getMethod(name, Component.class, boolean.class).invoke(player, text, false);
+                return;
+            } catch (NoSuchMethodException ignored) {
+            } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+        }
+        player.sendSystemMessage(text);
+    }
+
+    public static boolean command(String input) {
+        var command = ClientCommand.parse(input);
+        if (command == null) return false;
+        Minecraft mc = Minecraft.getInstance();
+        var player = mc.player;
+        if (player == null) return true;
+        switch (command.action()) {
+            case "settings" -> {
+                // 聊天界面关闭后再打开设置
+                CompletableFuture.runAsync(() -> mc.execute(() -> {
+                    if (mc.player == player) AntiersScreen.show(new AntiersScreen(null));
+                }));
+            }
+            case "help" -> message(Component.literal(ClientCommand.HELP));
+            case "refresh" -> STATE.refresh().whenCompleteAsync((ignored, error) -> {
+                if (mc.player == player) message(Component.literal(error == null ? "排行榜已刷新" : "刷新失败  保留上次数据"));
+            }, mc);
+            case "player" -> {
+                message(Component.literal("正在查询段位"));
+                RankingFeed.search(command.argument()).whenCompleteAsync((info, error) -> {
+                    if (mc.player == player) message(error == null ? profile(info) : Component.literal("未找到玩家或查询失败"));
+                }, mc);
+            }
+            default -> message(Component.literal(STATE.change(command.action(), command.argument())));
+        }
+        return true;
     }
 }

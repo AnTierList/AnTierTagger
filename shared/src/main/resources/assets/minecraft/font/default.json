@@ -1,5 +1,6 @@
 {
   "providers": [
+    {"type":"bitmap","file":"antiers:spear.png","ascent":8,"height":8,"chars":["\uEB09"]},
     {
       "type": "bitmap",
       "file": "antiers:mctiers/axe.png",

@@ -1,6 +1,5 @@
 package net.uku3lig.antiers;
 
-import net.uku3lig.antiers.RankingFeed.Profile;
 import net.uku3lig.antiers.model.GameMode;
 import net.uku3lig.antiers.model.PlayerInfo;
 import net.uku3lig.antiers.model.PlayerInfo.Ranking;
@@ -11,7 +10,6 @@ import java.util.regex.Pattern;
 
 final class AntiersApi {
     private static final Pattern TIER = Pattern.compile("[HL]T[1-5]");
-    private static final Pattern UUID_TEXT = Pattern.compile("(?i)[a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}");
 
     private record Modes(List<String> modes) {}
     private static PlayerInfo convert(RankingFeed.Entry entry) {
@@ -41,14 +39,6 @@ final class AntiersApi {
     }
 
     static CompletableFuture<PlayerInfo> search(String query) {
-        String value = query.strip();
-        String key;
-        if (value.matches("[a-zA-Z0-9_]{1,16}")) key = "name";
-        else if (UUID_TEXT.matcher(value).matches()) key = "uuid";
-        else return CompletableFuture.failedFuture(new IllegalArgumentException("Invalid player"));
-        return RankingFeed.get("player&" + key + "=" + value, Profile.class).thenApply(data -> {
-            if (data.player() == null) throw new NoSuchElementException("Unknown player");
-            return convert(data.player());
-        });
+        return RankingFeed.search(query).thenApply(AntiersApi::convert);
     }
 }

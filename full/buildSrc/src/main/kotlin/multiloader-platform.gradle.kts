@@ -46,6 +46,7 @@ modrinth {
     projectId = BuildConfig.MODRINTH_PROJECT_ID
     versionNumber = "$version-${project.name}"
     versionType = releaseType
+    dependencies { required.project("ukulib") }
     uploadFile.set(tasks.jar)
     gameVersions.add(BuildConfig.MINECRAFT_VERSION)
     loaders.add(project.name) // either fabric or neoforge, which are valid values
