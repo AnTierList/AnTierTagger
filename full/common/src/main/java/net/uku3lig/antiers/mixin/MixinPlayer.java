@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public class MixinPlayer {
     @ModifyReturnValue(method = "getDisplayName", at = @At("RETURN"))
     public Component antiers$prependTier(Component original) {
-        if (Antiers.getManager().getConfig().isEnabled()) {
+        if (Antiers.getManager().getConfig().isEnabled() && Antiers.getManager().getConfig().isShowNames()) {
             Player self = (Player) (Object) this;
             return Antiers.appendTier(self.getUUID(), self.getScoreboardName(), original);
         } else {

@@ -20,3 +20,7 @@ neoForge {
         }
     }
 }
+
+dependencies {
+    implementation("net.uku3lig:ukulib-neoforge:${BuildConfig.UKULIB_VERSION}")
+}

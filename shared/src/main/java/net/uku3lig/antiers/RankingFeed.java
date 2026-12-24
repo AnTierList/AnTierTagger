@@ -15,6 +15,7 @@ final class RankingFeed {
 
     record Game(State state) {}
     record State(List<Entry> players) {}
+    record Modes(List<String> modes) {}
     record Profile(Entry player) {}
     record Entry(String name, String uuid, String region, int points, int rank,
                          Map<String, String> tiers, Map<String, String> peaks, Set<String> retired) {
@@ -27,6 +28,18 @@ final class RankingFeed {
                     if (response.statusCode() != 200) throw new IllegalStateException("Antiers HTTP " + response.statusCode());
                     return JSON.fromJson(response.body(), type);
                 });
+    }
+
+    static CompletableFuture<Entry> search(String query) {
+        String value = query.strip();
+        String key;
+        if (value.matches("[a-zA-Z0-9_]{1,16}")) key = "name";
+        else if (value.matches("(?i)[a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")) key = "uuid";
+        else return CompletableFuture.failedFuture(new IllegalArgumentException("Invalid player"));
+        return get("player&" + key + "=" + value, Profile.class).thenApply(data -> {
+            if (data.player == null) throw new NoSuchElementException("Unknown player");
+            return data.player;
+        });
     }
 
     static CompletableFuture<List<Entry>> players() {

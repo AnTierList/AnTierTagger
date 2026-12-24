@@ -7,10 +7,9 @@ import net.uku3lig.antiers.model.PlayerInfo.Ranking;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 public class TierCache {
-    private static final AtomicBoolean refreshing = new AtomicBoolean();
+    private static CompletableFuture<Void> refreshing;
     private static volatile List<GameMode> modes = List.of(GameMode.NONE);
     private static volatile Map<String, Map<String, Ranking>> rankings = Map.of();
 
@@ -19,8 +18,8 @@ public class TierCache {
         CompletableFuture.delayedExecutor(5, TimeUnit.MINUTES).execute(TierCache::init);
     }
 
-    public static void refresh() {
-        if (!refreshing.compareAndSet(false, true)) return;
+    public static synchronized CompletableFuture<Void> refresh() {
+        if (refreshing != null && !refreshing.isDone()) return refreshing;
         var loadModes = AntiersApi.modes().thenAccept(result -> {
             if (!result.isEmpty()) modes = result;
         });
@@ -32,10 +31,10 @@ public class TierCache {
             }
             rankings = Map.copyOf(next);
         });
-        CompletableFuture.allOf(loadModes, loadPlayers).whenComplete((_, error) -> {
-            refreshing.set(false);
+        refreshing = CompletableFuture.allOf(loadModes, loadPlayers).whenComplete((_, error) -> {
             if (error != null) Antiers.getLogger().warn("Antiers sync failed", error);
         });
+        return refreshing;
     }
 
     public static List<GameMode> getGamemodes() {

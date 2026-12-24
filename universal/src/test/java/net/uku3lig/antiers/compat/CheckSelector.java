@@ -12,7 +12,7 @@ import org.objectweb.asm.tree.MethodNode;
 public class CheckSelector {
     private static void check(Selector.Classes classes, String expected) {
         var selected = Selector.select(classes);
-        var wanted = expected.isEmpty() ? List.of() : List.of(expected + ".Names", expected + ".Tab");
+        var wanted = expected.isEmpty() ? List.of() : List.of(expected + ".Names", expected + ".Tab", expected + ".Chat");
         if (!wanted.equals(selected)) throw new AssertionError(selected + " expected " + wanted);
     }
 
@@ -20,12 +20,17 @@ public class CheckSelector {
         check(name -> { throw new ClassNotFoundException(name); }, "");
         check(name -> {
             var node = new ClassNode();
+            if (name.endsWith("ChatScreen")) {
+                node.methods.add(new MethodNode(1, "m_241797_", "(Ljava/lang/String;Z)Z", null, null));
+                return node;
+            }
             boolean tab = name.endsWith("PlayerTabOverlay");
             node.methods.add(new MethodNode(1, tab ? "m_94549_" : "m_5446_",
                     (tab ? "(Lnet/minecraft/client/multiplayer/PlayerInfo;)" : "()") + "Lnet/minecraft/network/chat/Component;", null, null));
             return node;
         }, "srg");
         try (var jar = new JarFile(args[0])) {
+            net.uku3lig.antiers.CheckFeatures.run(jar);
             String forge = new String(jar.getInputStream(jar.getJarEntry("META-INF/mods.toml")).readAllBytes());
             if (!forge.contains("versionRange=\"[1.20,26.4]\"") || !forge.contains("clientSideOnly=true") ||
                     !forge.contains("displayTest=\"IGNORE_ALL_VERSION\"")) throw new AssertionError("Forge metadata");
@@ -40,6 +45,14 @@ public class CheckSelector {
             for (var entry : jar.stream().filter(e -> e.getName().endsWith(".class")).toList()) {
                 var reader = new ClassReader(jar.getInputStream(entry));
                 if (reader.readShort(6) != 61 || !entry.getName().equals(reader.getClassName() + ".class")) throw new AssertionError(entry);
+                if (entry.getName().endsWith("AntiersScreen_srg.class")) {
+                    var screen = new ClassNode();
+                    reader.accept(screen, 0);
+                    for (var method : screen.methods) for (var instruction : method.instructions) {
+                        if (instruction instanceof org.objectweb.asm.tree.InvokeDynamicInsnNode call &&
+                                call.desc.endsWith("Button$OnPress;") && !call.name.equals("m_93750_")) throw new AssertionError(call.name);
+                    }
+                }
                 if (!entry.getName().contains("/mixin/")) continue;
                 var node = new ClassNode();
                 reader.accept(node, 0);

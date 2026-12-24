@@ -83,6 +83,9 @@ fun library(name: String, sha: String, urls: List<String>, local: File? = null):
     return target
 }
 
+library("ukulib-fabric-2.3.0.jar", "98314D577864ADB9CDDC36A329EFFB36E5E8BE4FE90AD1F576FDB86E36E48421", listOf(
+    "https://cdn.modrinth.com/data/Y8uFrUil/versions/TlU2wfsm/ukulib-fabric-2.3.0%2B26.4.jar"
+))
 val client = library("minecraft-26.4.jar", "14299F656B8CD21C26192296A43617C345479F7223E7E58B5383C90E3C459BB3", listOf(
     "https://bmclapi2.bangbang93.com/version/26.4/client",
     "https://piston-data.mojang.com/v1/objects/4c2bf9e253762186ec9d85a4583ace96caa2a82e/client.jar"

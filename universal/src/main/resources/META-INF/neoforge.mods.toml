@@ -3,7 +3,7 @@ loaderVersion="[1,)"
 license="MPL-2.0"
 [[mods]]
 modId="antiers"
-version="2.8.0-universal"
+version="2.9.0-universal"
 displayName="Antiers"
 logoFile="assets/antiers/icon.png"
 description="Antiers client rankings"
@@ -13,5 +13,12 @@ type="required"
 versionRange="[1.20.5,26.4]"
 ordering="NONE"
 side="CLIENT"
+[[dependencies.antiers]]
+modId="ukulib"
+type="optional"
+versionRange="[2.0.0,)"
+ordering="AFTER"
+side="CLIENT"
+
 [[mixins]]
 config="antiers.compat.json"

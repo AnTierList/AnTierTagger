@@ -20,3 +20,7 @@ sourceSets.main {
     java.srcDir(rootProject.file("../shared/src/main/java"))
     resources.srcDir(rootProject.file("../shared/src/main/resources"))
 }
+
+dependencies {
+    compileOnly("net.uku3lig:ukulib-common:${BuildConfig.UKULIB_VERSION}")
+}

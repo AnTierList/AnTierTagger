@@ -8,10 +8,34 @@ Antiers 是客户端 PvP 段位显示模组  从 Antiers 排行榜同步数据�
 
 通用版目标范围为 Minecraft 1.20 至 26.4  包含 Fabric 和 Forge 及 NeoForge 的加载入口  Forbric 以 26.2 为兼容目标  版本范围不代表所有组合都完成了游戏内测试
 
-首次显示玩家时会生成 `config/antiers-compat.properties`  修改后重启游戏
+Fabric 需要对应游戏版本的 Ukulib 和 Fabric API  Forbric 使用 Fabric 入口时安装相同前置  NeoForge 通用版可选装对应版本的 Ukulib  没有对应包的旧版 NeoForge 和 Forge 使用原生界面  26.4 完整版需要 Ukulib 2.3 系列
+
+## 客户端指令
+
+在聊天栏输入指令并回车  所有指令均可将 `/antiers` 简写为 `/at`
+
+| 指令 | 功能 |
+| --- | --- |
+| `/antiers` | 打开图形设置和玩家查询入口 |
+| `/at help` | 显示指令帮助 |
+| `/at Fox2021` | 按名称或 UUID 查询玩家段位和积分 |
+| `/at player help` | 查询和指令重名的玩家 |
+| `/at mode list` | 列出可用模式 |
+| `/at mode Sword` | 选择模式 |
+| `/at toggle` | 切换总开关 |
+| `/at name` 和 `/at tab` | 分别切换头顶和玩家列表段位 |
+| `/at retired` 和 `/at icons` | 分别切换退役段位和模式图标 |
+| `/at highest` | 切换最高段位显示策略 |
+| `/at refresh` | 从排行榜刷新数据 |
+| `/at reload` | 从本地重新读取配置 |
+
+通用版配置保存在 `config/antiers-compat.properties`  修改后使用 `/at reload` 立即生效
 
 | 配置 | 默认值 | 用途 |
 | --- | --- | --- |
+| `enabled` | `true` | 总开关 |
+| `showIcons` | `true` | 显示模式图标 |
+| `highest` | `fallback` | 可选 fallback 和 always 及 never |
 | `mode` | `Vanilla` | 优先显示的模式  当前模式没有段位时采用最高段位 |
 | `showRetired` | `true` | 显示退役段位 |
 | `showTab` | `true` | 显示 Tab 段位 |

@@ -1,6 +1,7 @@
 {
   "key.category.antiers.key": "Antiers",
   "antiers.config": "Settings",
+  "antiers.config.names": "Show Tiers Above Players",
   "antiers.config.enabled": "Enabled",
   "antiers.config.gamemode": "Gamemode",
   "antiers.config.gamemode.none": "Waiting for Antiers rankings",
